@@ -1,0 +1,63 @@
+{
+  description = "Azeron Software, the configuration app for Azeron keypads, packaged for NixOS";
+
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    flake-parts.url = "github:hercules-ci/flake-parts";
+    git-hooks = {
+      url = "github:cachix/git-hooks.nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    std = {
+      url = "github:Daaboulex/nix-packaging-standard/release";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.git-hooks.follows = "git-hooks";
+    };
+  };
+
+  outputs =
+    inputs@{ self, flake-parts, ... }:
+    flake-parts.lib.mkFlake { inherit inputs; } {
+      systems = [ "x86_64-linux" ];
+
+      imports = [ inputs.std.flakeModules.base ];
+
+      flake.overlays.default = final: _prev: {
+        azeron-software = final.callPackage ./package.nix { };
+      };
+
+      flake.nixosModules.default = import ./module.nix;
+
+      perSystem =
+        {
+          lib,
+          system,
+          self',
+          ...
+        }:
+        let
+          pkgsAllowingOnlyAzeronUnfree = import inputs.nixpkgs {
+            inherit system;
+            config.allowUnfreePredicate = pkg: lib.getName pkg == "azeron-software";
+            overlays = [ self.overlays.default ];
+          };
+        in
+        {
+          packages.azeron-software = pkgsAllowingOnlyAzeronUnfree.azeron-software;
+          packages.default = self'.packages.azeron-software;
+
+          std.option-reference."NixOS module" = ./module.nix;
+
+          checks.module-eval-nixos = inputs.std.lib.nixosModuleCheck {
+            inherit (inputs) nixpkgs;
+            inherit system;
+            overlays = [ self.overlays.default ];
+            module = ./module.nix;
+            config = {
+              nixpkgs.config.allowUnfreePredicate = pkg: lib.getName pkg == "azeron-software";
+              programs.azeron-software.enable = true;
+            };
+          };
+        };
+    };
+}

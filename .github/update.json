@@ -1,0 +1,27 @@
+{
+  "package": "azeron-software",
+  "upstream": {
+    "type": "custom",
+    "url": "https://azeron-software-public.s3.us-east-1.amazonaws.com/live/latest.yml"
+  },
+  "packageFile": "package.nix",
+  "hashes": [
+    "hash"
+  ],
+  "description": "Azeron Software packaged for NixOS - the configuration app for Azeron keypads, with their udev rules",
+  "topics": [
+    "nix",
+    "nixos",
+    "flake",
+    "nixos-module",
+    "azeron",
+    "azeron-software",
+    "keypad",
+    "gaming",
+    "udev",
+    "proprietary"
+  ],
+  "platforms": {
+    "aarch64-linux": "Azeron publishes the Linux app as an x86_64 AppImage only, and its main process is V8 bytecode bound to that build's Electron"
+  }
+}
