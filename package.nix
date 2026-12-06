@@ -5,6 +5,7 @@
   appimageTools,
   autoPatchelfHook,
   makeWrapper,
+  wrapGAppsHook3,
   copyDesktopItems,
   makeDesktopItem,
   alsa-lib,
@@ -14,13 +15,19 @@
   dbus,
   dfu-util,
   expat,
+  gdk-pixbuf,
   glib,
   gtk3,
+  gtk4,
   libdrm,
   libgbm,
   libGL,
+  libnotify,
+  libpulseaudio,
+  libsecret,
   libusb1,
   libxkbcommon,
+  libxkbfile,
   libx11,
   libxcb,
   libxcomposite,
@@ -28,12 +35,56 @@
   libxext,
   libxfixes,
   libxrandr,
+  libxshmfence,
   nspr,
   nss,
   pango,
+  pciutils,
+  pipewire,
+  speechd-minimal,
   systemd,
+  vulkan-loader,
 }:
 
+let
+  electronRuntimeLibraries = [
+    alsa-lib
+    at-spi2-core
+    cairo
+    cups
+    dbus
+    expat
+    gdk-pixbuf
+    glib
+    gtk3
+    gtk4
+    nss
+    nspr
+    libx11
+    libxcb
+    libxcomposite
+    libxdamage
+    libxext
+    libxfixes
+    libxrandr
+    libxkbfile
+    pango
+    pciutils
+    stdenv.cc.cc
+    systemd
+    libnotify
+    pipewire
+    libsecret
+    libpulseaudio
+    speechd-minimal
+    libdrm
+    libgbm
+    libxkbcommon
+    libxshmfence
+    libGL
+    vulkan-loader
+  ];
+in
 stdenv.mkDerivation (finalAttrs: {
   pname = "azeron-software";
   version = "2.0.3";
@@ -49,44 +100,17 @@ stdenv.mkDerivation (finalAttrs: {
   nativeBuildInputs = [
     autoPatchelfHook
     makeWrapper
+    wrapGAppsHook3
     copyDesktopItems
   ];
 
-  buildInputs = [
-    alsa-lib
-    at-spi2-core
-    cairo
-    cups
-    dbus
-    expat
-    glib
-    gtk3
-    libdrm
-    libgbm
-    libusb1
-    libxkbcommon
-    libx11
-    libxcb
-    libxcomposite
-    libxdamage
-    libxext
-    libxfixes
-    libxrandr
-    nspr
-    nss
-    pango
-    (lib.getLib systemd)
-  ];
+  buildInputs = map lib.getLib electronRuntimeLibraries ++ [ libusb1 ];
 
-  appendRunpaths = [
-    (lib.makeLibraryPath [
-      libGL
-      systemd
-    ])
-  ];
+  appendRunpaths = [ (lib.makeLibraryPath electronRuntimeLibraries) ];
 
   dontConfigure = true;
   dontBuild = true;
+  dontWrapGApps = true;
 
   installPhase = ''
     runHook preInstall
@@ -97,18 +121,22 @@ stdenv.mkDerivation (finalAttrs: {
     rm -r $out/libexec/azeron-software/{AppRun,.DirIcon,azeron-software.desktop,azeron-software.png,usr,firmware/dfu-util-static,firmware/dfu-util-static.exe,firmware/wdi-simple.exe}
     find $out/libexec/azeron-software/resources/app.asar.unpacked/node_modules \
       -depth \( -name '*musl*' -o -name 'openbsd_*' \) -exec rm -r {} +
+    ln -sf ${lib.getLib vulkan-loader}/lib/libvulkan.so.1 $out/libexec/azeron-software/libvulkan.so.1
     cp -r usr/share/icons $out/share/icons
     install -Dm444 linux/udev/99-azeron-devices.rules $out/lib/udev/rules.d/99-azeron-devices.rules
 
+    runHook postInstall
+  '';
+
+  preFixup = ''
     makeWrapper $out/libexec/azeron-software/azeron-software $out/bin/azeron-software \
+      "''${gappsWrapperArgs[@]}" \
       --prefix PATH : ${
         lib.makeBinPath [
           dfu-util
           glib
         ]
       }
-
-    runHook postInstall
   '';
 
   desktopItems = [

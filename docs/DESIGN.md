@@ -17,16 +17,21 @@ is why there is no aarch64 package: Azeron's Linux build is x86_64 only.
 
 `autoPatchelfHook` resolves every library the binaries and native modules
 name from nixpkgs when the package builds, and a library it cannot find
-fails the build with its name. The libraries Electron ships beside itself
-(FFmpeg, ANGLE, SwiftShader, the Vulkan loader) stay Azeron's.
+fails the build with its name. FFmpeg, ANGLE and SwiftShader, which Electron
+ships beside itself, stay Azeron's. The Vulkan loader is replaced by
+nixpkgs', as nixpkgs does for its own Electron.
 
-Some libraries are opened by name at runtime instead of linked: ANGLE opens
-libglvnd's `libEGL.so.1` and `libGL.so.1`, and the app's `koffi` module opens
-`libsystemd.so.0` for KDE Wayland window tracking. A runtime open searches the
-run path of the file that calls it, not the executable's, so libglvnd and
-systemd are appended to the run path of every patched file. Without libglvnd
-the GPU process exits at start, the window never receives a frame, and the
-compositor never shows it; only the tray icon appears.
+Electron opens much of what it uses by name at runtime instead of linking
+it: libglvnd's `libEGL.so.1` for ANGLE, `libpci` to identify the GPU,
+`libnotify` for the app's profile-switch notifications, PulseAudio,
+libsecret, GTK and more; the app's `koffi` module opens `libsystemd.so.0`
+for KDE Wayland window tracking. A runtime open searches the run path of
+the file that calls it, not the executable's, so the run path of every
+patched file carries the library set nixpkgs gives its own Electron
+binary. Without libglvnd the GPU process exits at start, the window never
+receives a frame, and the compositor never shows it; only the tray icon
+appears. The wrapper carries GTK's settings schemas through
+`wrapGAppsHook3`, as nixpkgs' Electron wrapper does.
 
 ## What is left out of the AppImage
 
