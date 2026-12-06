@@ -45,6 +45,17 @@ appears. The wrapper carries GTK's settings schemas through
 - `firmware/dfu-util-static` and the Windows tools beside it,
   `dfu-util-static.exe` and `wdi-simple.exe`. See firmware updates below.
 
+## Desktop entry
+
+Electron names an app's desktop id after `desktopName` in its
+`package.json` and, when that is missing as it is here, after its
+`productName`: `Azeron Software.desktop`. That id is the window's Wayland app
+id and the `desktop-entry` hint of every notification the app sends, and the
+desktop looks the app's name and icon up by it. The entry is therefore
+installed as `Azeron Software.desktop`; under any other name the taskbar
+falls back to `StartupWMClass` and notifications show no icon. The build
+reads `productName` from the app and fails when Azeron renames it.
+
 ## Programs the app runs
 
 Per-application profile switching on KDE Wayland loads a KWin script through

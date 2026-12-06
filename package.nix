@@ -47,6 +47,7 @@
 }:
 
 let
+  productName = "Azeron Software";
   electronRuntimeLibraries = [
     alsa-lib
     at-spi2-core
@@ -137,15 +138,30 @@ stdenv.mkDerivation (finalAttrs: {
           glib
         ]
       }
+    mv $out/share/applications/azeron-software.desktop "$out/share/applications/${productName}.desktop"
+  '';
+
+  doInstallCheck = true;
+  installCheckPhase = ''
+    runHook preInstallCheck
+
+    named=$(ELECTRON_RUN_AS_NODE=1 $out/libexec/azeron-software/azeron-software \
+      -p "require('$out/libexec/azeron-software/resources/app.asar/package.json').productName")
+    if [ "$named" != "${productName}" ]; then
+      echo "the app now names itself '$named': Electron announces '$named.desktop' as its desktop id, so productName and the desktop entry's file name must follow" >&2
+      exit 1
+    fi
+
+    runHook postInstallCheck
   '';
 
   desktopItems = [
     (makeDesktopItem {
       name = "azeron-software";
-      desktopName = "Azeron Software";
+      desktopName = productName;
       exec = "azeron-software %U";
       icon = "azeron-software";
-      startupWMClass = "Azeron Software";
+      startupWMClass = productName;
       categories = [ "Utility" ];
     })
   ];
