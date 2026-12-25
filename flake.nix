@@ -48,6 +48,13 @@
 
           std.option-reference."NixOS module" = ./module.nix;
 
+          checks.gui-starts-bare = inputs.std.lib.guiStartsBare {
+            pkgs = pkgsAllowingOnlyAzeronUnfree;
+            app = self'.packages.azeron-software;
+            # why: on Wayland Electron at times never reports a hidden window as ready, https://github.com/electron/electron/issues/48859
+            program = "${lib.getExe self'.packages.azeron-software} --ozone-platform=x11";
+          };
+
           checks.module-eval-nixos = inputs.std.lib.nixosModuleCheck {
             inherit (inputs) nixpkgs;
             inherit system;
