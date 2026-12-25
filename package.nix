@@ -2,6 +2,7 @@
   lib,
   stdenv,
   fetchurl,
+  runCommand,
   appimageTools,
   autoPatchelfHook,
   makeWrapper,
@@ -90,13 +91,19 @@ stdenv.mkDerivation (finalAttrs: {
   pname = "azeron-software";
   version = "2.0.3";
 
-  src = appimageTools.extract {
-    inherit (finalAttrs) pname version;
-    src = fetchurl {
-      url = "https://azeron-software-public.s3.us-east-1.amazonaws.com/live/${finalAttrs.version}/Azeron-Software-v${finalAttrs.version}.AppImage";
-      hash = "sha256-18IuL4x7YOqcQYze49oTamzQe6oFsiB0uWmJBd9oZf0=";
-    };
-  };
+  src =
+    let
+      appimage = fetchurl {
+        url = "https://azeron-software-public.s3.us-east-1.amazonaws.com/live/${finalAttrs.version}/Azeron-Software-v${finalAttrs.version}.AppImage";
+        hash = "sha256-18IuL4x7YOqcQYze49oTamzQe6oFsiB0uWmJBd9oZf0=";
+      };
+    in
+    # why: appimageTools.extract reports success when unsquashfs fails half way
+    runCommand "${finalAttrs.pname}-${finalAttrs.version}-extracted"
+      { nativeBuildInputs = [ appimageTools.appimage-exec ]; }
+      ''
+        bash -e "$(type -P appimage-exec.sh)" -x "$out" ${appimage}
+      '';
 
   nativeBuildInputs = [
     autoPatchelfHook
