@@ -73,7 +73,7 @@ set -e
 new_hash=$(sed -n 's/^ *got: *\(sha256-[^ ]*\)$/\1/p' <<<"$build")
 if [ -z "$new_hash" ]; then
   printf '%s\n' "$build" | tail -n 40 >&2
-  if grep -q -E 'HTTP error (403|404)|status 40[34]' <<<"$build"; then
+  if grep -q -E 'curl: \(22\) The requested URL returned error: 40[34]' <<<"$build"; then
     warn "the Linux AppImage of $latest is not published yet"
     output "updated" "false"
     exit 2
