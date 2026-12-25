@@ -58,10 +58,12 @@ reads `productName` from the app and fails when Azeron renames it.
 
 ## Programs the app runs
 
-Per-application profile switching on KDE Wayland loads a KWin script through
-the first of `qdbus6`, `qdbus-qt6`, `qdbus`, `gdbus` and `dbus-send` it finds
-on `PATH`. The wrapper puts glib's `gdbus` on `PATH`, so the feature does not
-depend on what the desktop installs.
+Per-application profile switching on KDE Wayland loads a KWin script through a
+D-Bus command-line tool. The app tries `qdbus6`, `qdbus-qt6`, `qdbus`, `gdbus`
+and `dbus-send` in that order and takes the first that answers `--version` with
+success. Neither `gdbus` nor `dbus-send` does, so it needs a `qdbus`. NixOS'
+Plasma module puts one on `PATH`, as Plasma's `qttools`. A configuration that
+lists `qttools` in `environment.plasma6.excludePackages` loses the feature.
 
 Firmware updates run `dfu-util` against the keypad's STM32 bootloader. The
 AppImage carries a static `dfu-util` 0.11 in `firmware/`, which the app

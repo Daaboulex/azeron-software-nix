@@ -139,12 +139,7 @@ stdenv.mkDerivation (finalAttrs: {
   preFixup = ''
     makeWrapper $out/libexec/azeron-software/azeron-software $out/bin/azeron-software \
       "''${gappsWrapperArgs[@]}" \
-      --prefix PATH : ${
-        lib.makeBinPath [
-          dfu-util
-          glib
-        ]
-      }
+      --prefix PATH : ${lib.makeBinPath [ dfu-util ]}
     mv $out/share/applications/azeron-software.desktop "$out/share/applications/${productName}.desktop"
   '';
 

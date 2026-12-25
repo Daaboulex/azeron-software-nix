@@ -57,8 +57,13 @@ that is running, which stops working once an update removes that build.
 
 ## When something does not work
 
-The app writes its log to `~/.config/Azeron Software/combined.log`. Open an
-issue with the bug form and attach that log.
+- No window appears on Wayland. The app waits for Electron to report the window
+  as ready before it shows it, and an [open Electron
+  bug](https://github.com/electron/electron/issues/48859) at times keeps that
+  report back. Start it with `azeron-software --ozone-platform=x11`.
+- Anything else: the app writes its log to
+  `~/.config/Azeron Software/combined.log`. Open an issue with the bug form and
+  attach that log.
 
 ## More
 
