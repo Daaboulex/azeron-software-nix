@@ -5,9 +5,6 @@
     "url": "https://azeron-software-public.s3.us-east-1.amazonaws.com/live/latest.yml"
   },
   "packageFile": "package.nix",
-  "hashes": [
-    "hash"
-  ],
   "description": "Azeron Software packaged for NixOS - the configuration app for Azeron keypads, with their udev rules",
   "topics": [
     "nix",
