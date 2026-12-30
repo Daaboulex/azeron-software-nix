@@ -68,6 +68,31 @@
             );
           };
 
+          std.vm.keypads = {
+            usb = true;
+            pkgs = pkgsAllowingOnlyAzeronUnfree;
+            nodes.machine = {
+              imports = [ self.nixosModules.default ];
+              programs.azeron-software.enable = true;
+              services.getty.autologinUser = "alice";
+              users.users.alice.isNormalUser = true;
+            };
+            testScript = ''
+              machine.wait_until_succeeds("loginctl list-sessions | grep alice")
+
+              with subtest("the user opens a keypad"):
+                  keypad = usb.plug("16d0", "0bd7")
+                  assert usb.opens("alice", keypad.hidraw), keypad
+                  assert usb.opens("alice", keypad.node), keypad
+
+              with subtest("and its bootloader, which takes new firmware"):
+                  assert usb.opens("alice", usb.plug("0483", "df11", hid=False).node)
+
+              with subtest("another device stays closed"):
+                  assert not usb.opens("alice", usb.plug("0483", "ffff").hidraw)
+            '';
+          };
+
           checks.module-eval-nixos = inputs.std.lib.nixosModuleCheck {
             inherit (inputs) nixpkgs;
             inherit system;
