@@ -51,8 +51,14 @@
           checks.gui-starts-bare = inputs.std.lib.guiStartsBare {
             pkgs = pkgsAllowingOnlyAzeronUnfree;
             app = self'.packages.azeron-software;
-            # why: on Wayland Electron at times never reports a hidden window as ready, https://github.com/electron/electron/issues/48859
-            program = "${lib.getExe self'.packages.azeron-software} --ozone-platform=x11";
+            # why: without a graphics card Electron at times never reports a hidden window as ready, https://github.com/electron/electron/issues/48859
+            program = pkgsAllowingOnlyAzeronUnfree.writeShellScript "azeron-software-started-again-without-a-window" ''
+              start=(${lib.getExe self'.packages.azeron-software} --ozone-platform=x11)
+              ${pkgsAllowingOnlyAzeronUnfree.coreutils}/bin/timeout 50 "''${start[@]}"
+              status=$?
+              [ "$status" -eq 124 ] || exit "$status"
+              exec "''${start[@]}"
+            '';
             absent = {
               sharp = "libvips looks for a program of its caller's name to guess its own folder, and works without";
               "libva.so.2" = "Chromium decodes video with it, and the app plays none";
