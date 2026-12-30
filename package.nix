@@ -45,6 +45,7 @@
   speechd-minimal,
   systemd,
   vulkan-loader,
+  which,
 }:
 
 let
@@ -139,7 +140,12 @@ stdenv.mkDerivation (finalAttrs: {
   preFixup = ''
     makeWrapper $out/libexec/azeron-software/azeron-software $out/bin/azeron-software \
       "''${gappsWrapperArgs[@]}" \
-      --prefix PATH : ${lib.makeBinPath [ dfu-util ]}
+      --prefix PATH : ${
+        lib.makeBinPath [
+          dfu-util
+          which
+        ]
+      }
     mv $out/share/applications/azeron-software.desktop "$out/share/applications/${productName}.desktop"
   '';
 

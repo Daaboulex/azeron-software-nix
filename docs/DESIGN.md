@@ -71,8 +71,8 @@ tries to make executable in place and, when it cannot, copies to the system
 temporary directory and runs from there. The store is read-only, so the
 copy always happens, and on a system that mounts `/tmp` without exec rights
 the run fails with `EACCES`. The package leaves that binary out; the app
-then falls back to the `dfu-util` on `PATH`, and the wrapper puts nixpkgs'
-`dfu-util` there. The firmware images themselves ship inside the app and
+then asks `which` for the `dfu-util` on `PATH`, and the wrapper puts nixpkgs'
+`dfu-util` and `which` there. The firmware images themselves ship inside the app and
 are not downloaded.
 
 ## Start at login
