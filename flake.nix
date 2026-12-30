@@ -53,6 +53,13 @@
             app = self'.packages.azeron-software;
             # why: on Wayland Electron at times never reports a hidden window as ready, https://github.com/electron/electron/issues/48859
             program = "${lib.getExe self'.packages.azeron-software} --ozone-platform=x11";
+            absent = {
+              sharp = "libvips looks for a program of its caller's name to guess its own folder, and works without";
+              "libva.so.2" = "Chromium decodes video with it, and the app plays none";
+            }
+            // lib.genAttrs [ "qdbus6" "qdbus-qt6" "qdbus" "gdbus" "dbus-send" ] (
+              _: "the app takes the desktop's own qdbus, see docs/DESIGN.md"
+            );
           };
 
           checks.module-eval-nixos = inputs.std.lib.nixosModuleCheck {
